@@ -396,18 +396,18 @@
      below 1600 px and on phones: fonts on Linux and Windows run wider than on a Mac, and the project
      name is what gets squeezed. Labels never wrap: a
      squeezed Japanese, Korean or Chinese label would otherwise break into two lines taller than the bar. -->
-<div data-testid="top-bar" class="h-12 bg-gradient-to-r from-slate-800 to-slate-700 flex items-center px-4 gap-2 xl:max-[1599px]:gap-1.5 max-xl:px-2 max-xl:gap-1 max-sm:px-1.5 shrink-0 shadow-sm whitespace-nowrap">
+<div data-testid="top-bar" class="h-12 bg-white border-b border-gray-200 flex items-center px-4 gap-2 xl:max-[1599px]:gap-1.5 max-xl:px-2 max-xl:gap-1 max-sm:px-1.5 shrink-0 shadow-sm whitespace-nowrap">
   <!-- Back to Projects -->
   <a
     href={resolve('/')}
-    class="flex shrink-0 items-center gap-1 text-white/70 hover:text-white text-sm transition-colors"
+    class="flex shrink-0 items-center gap-1 text-gray-500 hover:text-gray-900 text-sm transition-colors"
     title={$t('projectToolbar.back')}
   >
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     <span class="hidden sm:inline xl:max-[1439px]:sr-only">{$t('projectToolbar.projects')}</span>
   </a>
 
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-gray-200 max-xl:hidden"></div>
 
   {#if editingName}
     <input
@@ -417,17 +417,17 @@
       bind:value={projectName}
       onblur={onNameBlur}
       onkeydown={onNameKeydown}
-      class="bg-white/20 text-white font-semibold px-2 py-0.5 rounded border border-white/30 outline-none text-sm w-40"
+      class="bg-gray-100 text-gray-800 font-semibold px-2 py-0.5 rounded border border-gray-300 outline-none text-sm w-40"
     />
   {:else}
     <button
-      class="font-semibold text-white text-sm hover:bg-white/10 px-2 py-0.5 rounded transition-colors max-w-[12rem] truncate max-xl:max-w-[4rem]"
+      class="font-semibold text-gray-800 text-sm hover:bg-gray-100 px-2 py-0.5 rounded transition-colors max-w-[12rem] truncate max-xl:max-w-[4rem]"
       onclick={() => editingName = true}
       title={$t('projectToolbar.rename')}
     >{projectName}</button>
   {/if}
 
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-gray-200 max-xl:hidden"></div>
 
   <!-- Floor selector as buttons (in overflow menu on mobile) -->
   <div class="flex items-center gap-1 max-xl:hidden">
@@ -440,16 +440,16 @@
         bind:value={floorName}
         onblur={onFloorNameBlur}
         onkeydown={onFloorNameKeydown}
-        class="w-32 rounded bg-white/20 px-2 py-1 text-xs text-white border border-white/30 outline-none"
+        class="w-32 rounded bg-gray-100 px-2 py-1 text-xs text-gray-800 border border-gray-300 outline-none"
       />
     {:else}
       <select aria-label={$t('floorControls.current')} value={activeFloorId} onchange={(e) => setActiveFloor(e.currentTarget.value)}
-        class="w-32 max-[1439px]:w-28 rounded bg-slate-700 px-2 py-1 text-xs text-white" title={$t('floorControls.switch')}>
+        class="w-32 max-[1439px]:w-28 rounded border border-gray-200 bg-white px-2 py-1 text-xs text-gray-700" title={$t('floorControls.switch')}>
         {#each floors as fl}<option value={fl.id}>{fl.name}</option>{/each}
       </select>
       <button
         onclick={startFloorRename}
-        class="p-1 text-white/60 hover:text-white hover:bg-white/10 rounded transition-colors"
+        class="p-1 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
         title={$t('floorControls.rename')}
         aria-label={$t('floorControls.rename')}
       >
@@ -459,7 +459,7 @@
     <div class="relative" bind:this={floorMenuRef}>
       <button
         onclick={() => floorMenuOpen = !floorMenuOpen}
-        class="text-white/80 hover:text-white text-xs hover:bg-white/10 px-1.5 py-0.5 rounded transition-colors"
+        class="text-gray-600 hover:text-gray-900 text-xs hover:bg-gray-100 px-1.5 py-0.5 rounded transition-colors"
         title={$t('floorControls.add')}
         aria-label={$t('floorControls.add')}
         aria-expanded={floorMenuOpen}
@@ -494,31 +494,31 @@
       {/if}
     </div>
     <!-- How many floors the plan has: a stack and the number, spelled out ("Floors: 3") for the tooltip and screen readers. -->
-    <span class="ml-1 inline-flex max-[1439px]:hidden items-center gap-0.5 whitespace-nowrap text-[10px] text-white/50" title={$t('floorControls.count', { count: floors.length })}>
+    <span class="ml-1 inline-flex max-[1439px]:hidden items-center gap-0.5 whitespace-nowrap text-[10px] text-gray-400" title={$t('floorControls.count', { count: floors.length })}>
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
       <span aria-hidden="true">{floors.length}</span>
       <span class="sr-only">{$t('floorControls.count', { count: floors.length })}</span>
     </span>
   </div>
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-gray-200 max-xl:hidden"></div>
   <!-- Which view: 2D/3D stays in the same place in every mode and at every width. -->
-  <div class="flex bg-white/15 rounded-full p-0.5">
+  <div class="flex bg-slate-200/60 rounded-full p-0.5">
     <button
       onclick={() => setMode('2d')}
-      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '2d' ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '2d' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'}"
     >2D</button>
     <button
       onclick={() => setMode('3d')}
-      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '3d' ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-3 max-xl:px-2 py-1 text-xs font-semibold rounded-full transition-colors {mode === '3d' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'}"
     >3D</button>
   </div>
   <!-- Plan / Elevation (2D only) follows 2D/3D, so 2D/3D never moves when this pair comes and goes.
        Below 1600 px the two show icons only; below 1280 px they are in the overflow menu. -->
   {#if mode === '2d'}
-    <div class="flex bg-white/15 rounded-full p-0.5 max-xl:hidden">
+    <div class="flex bg-slate-200/60 rounded-full p-0.5 max-xl:hidden">
       <button
         onclick={exitElevation}
-        class="px-3 max-[1599px]:px-2 py-1 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 {!$elevationWallId ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+        class="px-3 max-[1599px]:px-2 py-1 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 {!$elevationWallId ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'}"
         title={$t('toolbarView.planHint')}
         aria-pressed={!$elevationWallId}
       >
@@ -527,7 +527,7 @@
       </button>
       <button
         onclick={enterElevation}
-        class="px-3 max-[1599px]:px-2 py-1 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 {$elevationWallId ? 'bg-white text-slate-800' : $elevationPickMode ? 'bg-blue-500 text-white' : 'text-white/80 hover:text-white'}"
+        class="px-3 max-[1599px]:px-2 py-1 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 {$elevationWallId ? 'bg-white text-gray-900 shadow-sm' : $elevationPickMode ? 'bg-blue-500 text-white' : 'text-gray-600 hover:text-gray-900'}"
         title={$elevationPickMode ? $t('toolbarView.pickHint') : $t('toolbarView.elevationHint')}
         aria-pressed={!!$elevationWallId || $elevationPickMode}
       >
@@ -538,14 +538,14 @@
   {/if}
   <div class="flex-1"></div>
 
-  <button onclick={undo} class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors" title={$t('projectToolbar.undoHint')} aria-label={$t('projectToolbar.undo')}>
+  <button onclick={undo} class="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" title={$t('projectToolbar.undoHint')} aria-label={$t('projectToolbar.undo')}>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
   </button>
   <!-- Recent steps open under the Undo arrow (from 768 px; on a phone the entry is in the overflow menu). -->
   {#if onToggleHistory}
     <button
       onclick={(event) => onToggleHistory?.(event.currentTarget)}
-      class="max-md:hidden -ml-1 max-xl:ml-0 px-0.5 py-1.5 rounded transition-colors {historyOpen ? 'text-white bg-white/20' : 'text-white/60 hover:text-white hover:bg-white/10'}"
+      class="max-md:hidden -ml-1 max-xl:ml-0 px-0.5 py-1.5 rounded transition-colors {historyOpen ? 'text-gray-800 bg-gray-100' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'}"
       title={$t('undoHistory.title')}
       aria-label={$t('editorPanels.history')}
       aria-expanded={historyOpen}
@@ -553,16 +553,16 @@
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </button>
   {/if}
-  <button onclick={redo} class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors" title={$t('projectToolbar.redoHint')} aria-label={$t('projectToolbar.redo')}>
+  <button onclick={redo} class="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" title={$t('projectToolbar.redoHint')} aria-label={$t('projectToolbar.redo')}>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></svg>
   </button>
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-gray-200 max-xl:hidden"></div>
   <!-- Select / Pan toggle (mobile pans with two fingers; toggle lives in overflow menu) -->
   {#if mode === '2d'}
-  <div class="flex bg-white/15 rounded-full p-0.5 max-xl:hidden">
+  <div class="flex bg-slate-200/60 rounded-full p-0.5 max-xl:hidden">
     <button
       onclick={() => panMode.set(false)}
-      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {!$panMode ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {!$panMode ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'}"
       title={$t('toolbarView.selectHint')}
       aria-label={$t('toolbarView.selectLabel')}
     >
@@ -570,7 +570,7 @@
     </button>
     <button
       onclick={() => panMode.set(true)}
-      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {$panMode ? 'bg-white text-slate-800' : 'text-white/80 hover:text-white'}"
+      class="px-2 py-1 text-xs font-semibold rounded-full transition-colors {$panMode ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'}"
       title={$t('toolbarView.panHint')}
       aria-label={$t('toolbarView.panLabel')}
     >
@@ -581,7 +581,7 @@
   <!-- Snapping in one place: the switch (also in the Command Palette) and, beside it, the step it rounds to (S). -->
   <button
     onclick={() => snapEnabled.update(v => !v)}
-    class="p-1.5 rounded transition-colors max-xl:hidden {$snapEnabled ? 'text-white bg-white/20' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}"
+    class="p-1.5 rounded transition-colors max-xl:hidden {$snapEnabled ? 'text-gray-800 bg-gray-100' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'}"
     title={`${$t('toolbarView.snap')} (${$snapEnabled ? $t('toolbarView.on') : $t('toolbarView.off')})`}
     aria-label={$t('toolbarView.snap')}
     aria-pressed={$snapEnabled}
@@ -592,7 +592,7 @@
   </button>
   <button
     onclick={toggleSnapStep}
-    class="-ml-1 min-w-11 px-1.5 py-1 text-center text-xs tabular-nums rounded transition-colors max-xl:hidden {$snapEnabled ? 'text-white/90 hover:text-white hover:bg-white/10' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}"
+    class="-ml-1 min-w-11 px-1.5 py-1 text-center text-xs tabular-nums rounded transition-colors max-xl:hidden {$snapEnabled ? 'text-gray-700 hover:text-gray-900 hover:bg-gray-100' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'}"
     title={snapControl.title}
     aria-label={snapControl.label}
     aria-pressed={snapControl.pressed}
@@ -600,7 +600,7 @@
   <!-- Furniture visibility toggle -->
   <button
     onclick={() => layerVisibility.update(v => ({ ...v, furniture: !v.furniture }))}
-    class="p-1.5 rounded transition-colors max-xl:hidden {$showFurnitureStore ? 'text-white bg-white/20' : 'text-white/40 hover:text-white/70 hover:bg-white/10'}"
+    class="p-1.5 rounded transition-colors max-xl:hidden {$showFurnitureStore ? 'text-gray-800 bg-gray-100' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'}"
     title={`${$t('toolbarView.toggleFurniture')} (${$showFurnitureStore ? $t('toolbarView.visible') : $t('toolbarView.hidden')})`}
     aria-label={$t('toolbarView.toggleFurniture')}
   >
@@ -612,7 +612,7 @@
   {#if onToggleLayers && mode === '2d'}
     <button
       onclick={() => onToggleLayers?.()}
-      class="p-1.5 rounded transition-colors max-xl:hidden {layersOpen ? 'text-white bg-white/20' : 'text-white/80 hover:text-white hover:bg-white/10'}"
+      class="p-1.5 rounded transition-colors max-xl:hidden {layersOpen ? 'text-gray-800 bg-gray-100' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'}"
       title={$t('editorPanels.layersTitle')}
       aria-label={$t('editorPanels.layers')}
       aria-expanded={layersOpen}
@@ -626,7 +626,7 @@
     <button
       bind:this={moreButton}
       onclick={() => moreOpen = !moreOpen}
-      class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors"
+      class="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
       title={$t('toolbarView.more')}
       aria-label={$t('toolbarView.moreActions')}
     >
@@ -693,7 +693,7 @@
   <div class="relative" bind:this={exportRef}>
     <button
       onclick={() => { exportOpen = !exportOpen; if (exportOpen) triggerTip('first-export', 300, 60); }}
-      class="px-3 py-1.5 max-xl:px-2 max-sm:px-1.5 text-sm text-white/90 hover:text-white hover:bg-white/10 rounded transition-colors flex items-center gap-1.5"
+      class="px-3 py-1.5 max-xl:px-2 max-sm:px-1.5 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors flex items-center gap-1.5"
       title={$t('fileMenu.title')}
       aria-label={$t('fileMenu.title')}
       aria-expanded={exportOpen}
@@ -770,14 +770,14 @@
   </div>
   <!-- Autosave does the saving; this button saves at once and keeps a version (Ctrl+S). It is quiet
        while autosave works and takes the warning colour when a save failed. -->
-  <button onclick={save} title={$t('saveControls.saveHint')} class="shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 max-sm:px-1.5 text-sm rounded-lg transition-colors {$saveError ? 'bg-amber-300 text-slate-900 font-semibold hover:bg-amber-200 shadow-sm' : 'border border-white/30 text-white/90 hover:text-white hover:bg-white/10'}">
+  <button onclick={save} title={$t('saveControls.saveHint')} class="shrink-0 whitespace-nowrap px-3 py-1 max-xl:px-2.5 max-sm:px-1.5 text-sm rounded-lg transition-colors {$saveError ? 'bg-amber-300 text-slate-900 font-semibold hover:bg-amber-200 shadow-sm' : 'border border-gray-300 text-gray-700 hover:text-gray-900 hover:bg-gray-100'}">
     {$t('saveControls.save')}
   </button>
-  <div class="h-5 w-px bg-white/20 max-xl:hidden"></div>
+  <div class="h-5 w-px bg-gray-200 max-xl:hidden"></div>
   <!-- Version History button -->
   <button
     onclick={() => versionHistoryOpen = true}
-    class="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors max-xl:hidden"
+    class="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors max-xl:hidden"
     title={$t('versions.title')}
     aria-label={$t('versions.title')}
   >
@@ -787,7 +787,7 @@
   <!-- Area summary button -->
   <button
     onclick={() => areaOpen = true}
-    class="px-2 py-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors max-xl:hidden"
+    class="px-2 py-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors max-xl:hidden"
     title={$t('areaSummary.title')}
     aria-label={$t('areaSummary.title')}
   >
@@ -796,7 +796,7 @@
   <!-- Settings button -->
   <button
     onclick={() => settingsOpen = true}
-    class="px-2 py-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors max-xl:hidden"
+    class="px-2 py-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors max-xl:hidden"
     title={$t('settings.title')}
     aria-label={$t('settings.title')}
   >
@@ -806,7 +806,7 @@
   {#if onHelp}
     <button
       onclick={() => onHelp?.()}
-      class="px-2 py-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded transition-colors max-xl:hidden"
+      class="px-2 py-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors max-xl:hidden"
       title={`${$t('shortcuts.title')} (?)`}
       aria-label={$t('shortcuts.title')}
     >
@@ -819,7 +819,7 @@
     {#each (['saveControls.saving', 'saveControls.saved', 'saveControls.unsaved', 'saveControls.failed'] as const) as key}
       <span aria-hidden="true" data-save-label={key === 'saveControls.saved' ? `${$t(key)} ${widestClock}` : $t(key)} class="invisible col-start-1 row-start-1 whitespace-nowrap px-px before:content-[attr(data-save-label)]"></span>
     {/each}
-    <span class="col-start-1 row-start-1 whitespace-nowrap transition-colors duration-300 {$saveError ? 'text-amber-300 font-medium' : 'text-white/50'}">
+    <span class="col-start-1 row-start-1 whitespace-nowrap transition-colors duration-300 {$saveError ? 'text-amber-600 font-medium' : 'text-gray-400'}">
     {#if $saveError}
       <span title={lastSavedText}>{$t('saveControls.failed')}</span>
     {:else if $saveState === 'saving'}

@@ -168,16 +168,16 @@
 
 <div class="min-h-screen bg-gray-50">
   <!-- Header -->
-  <div class="bg-gradient-to-r from-slate-800 to-slate-700 shadow-sm">
-    <div class="max-w-5xl mx-auto px-6 py-5 flex flex-wrap gap-4 items-center justify-between">
+  <div class="bg-white border-b border-gray-200">
+    <div class="max-w-5xl mx-auto px-6 py-8 flex flex-wrap gap-4 items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-white">{$t('library.title')}</h1>
-        <p class="text-sm text-white/50 mt-0.5">{loading ? $t('library.loading') : $t(projects.length === 1 ? 'library.countOne' : 'library.countMany', { count: projects.length })}</p>
+        <h1 class="text-3xl font-semibold tracking-tight text-gray-900">{$t('library.title')}</h1>
+        <p class="text-sm text-gray-500 mt-1">{loading ? $t('library.loading') : $t(projects.length === 1 ? 'library.countOne' : 'library.countMany', { count: projects.length })}</p>
       </div>
       <div class="flex flex-wrap items-center gap-3">
         <button
           onclick={() => showTemplateModal = true}
-          class="px-4 py-2.5 bg-white/10 text-white rounded-lg hover:bg-white/20 font-medium text-sm transition-all flex items-center gap-2 border border-white/20"
+          class="px-4 py-2.5 bg-white text-gray-700 rounded-xl hover:bg-gray-50 font-medium text-sm transition-all flex items-center gap-2 border border-gray-200"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
           {$t('library.templates')}
@@ -185,7 +185,7 @@
         <button
           bind:this={newProjectButton}
           onclick={newProject}
-          class="px-5 py-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold text-sm shadow-lg shadow-blue-500/25 transition-all hover:shadow-blue-500/40 flex items-center gap-2"
+          class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 font-semibold text-sm shadow-md shadow-indigo-600/20 transition-all flex items-center gap-2"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           {$t('library.new')}
@@ -229,7 +229,7 @@
         <p class="text-lg text-gray-400 font-medium">{$t('library.empty')}</p>
         <p class="text-sm text-gray-300 mt-1">{$t('library.emptyHelp')}</p>
         <div class="mt-6 flex items-center gap-3 justify-center">
-          <button onclick={newProject} class="px-5 py-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold text-sm">
+          <button onclick={newProject} class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 font-semibold text-sm">
             {$t('library.create')}
           </button>
           <button onclick={() => showTemplateModal = true} class="px-5 py-2.5 bg-white text-gray-700 rounded-lg hover:bg-gray-100 font-semibold text-sm border border-gray-200">
@@ -240,10 +240,10 @@
     {:else}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {#each projects as project (project.id)}
-          <div class="group bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg hover:border-gray-300 transition-all duration-200 relative {project.id === duplicatedId ? 'ring-2 ring-blue-400' : ''}">
+          <div class="group bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-gray-300 transition-all duration-200 relative {project.id === duplicatedId ? 'ring-2 ring-blue-400' : ''}">
             <!-- Thumbnail -->
             <a href={resolve(`/editor?id=${encodeURIComponent(project.id)}`)} aria-label={$t('library.openName', { name: project.name || $t('library.untitled') })} class="block">
-              <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden">
+              <div class="aspect-[4/3] bg-gray-50 relative overflow-hidden border-b border-gray-100">
                 {#if Object.hasOwn(thumbnails, project.id) && thumbnails[project.id]}
                   <img src={thumbnails[project.id]} alt="" class="w-full h-full object-contain" />
                 {:else}

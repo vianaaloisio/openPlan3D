@@ -191,3 +191,8 @@ dialog.modal-overlay::backdrop { background: transparent; }
     break-inside: avoid;
   }
 }
+
+/* Light, minimal top bar: its segmented-control track needs its own dark tone. */
+html.dark [data-testid="top-bar"] .bg-slate-200\/60 { background-color: #0f172a; }
+html.dark [data-testid="top-bar"] .bg-white.shadow-sm { background-color: #374151 !important; color: #f9fafb !important; }
+html, body { -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
