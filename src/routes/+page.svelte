@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t, locale, translate, languageTag, type Locale } from '$lib/i18n';
+  import { t, locale, translate, languageTag, type Locale, type TranslationKey } from '$lib/i18n';
   import { projectServiceMessage } from '$lib/i18n/projectServiceMessages';
   import { templateLabels } from '$lib/i18n/templateLabels';
   import { modalDialog, reconcileNativeClose } from '$lib/utils/modalDialog';
@@ -9,22 +9,22 @@
   import { localStore, storageErrorMessage, downloadLibraryBackup } from '$lib/services/datastore';
   import { openProject } from '$lib/services/projectOpening';
   import { createDefaultProject } from '$lib/stores/project';
-  import WelcomeScreen from '$lib/components/WelcomeScreen.svelte';
+  import PlanPreview from '$lib/components/home/PlanPreview.svelte';
   import LibraryRestoreDialog from '$lib/components/LibraryRestoreDialog.svelte';
   import ProjectPackageDialog from '$lib/components/ProjectPackageDialog.svelte';
   import LibraryStorageNote from '$lib/components/LibraryStorageNote.svelte';
   import ProjectActionsMenu from '$lib/components/ProjectActionsMenu.svelte';
   import { houseTemplates } from '$lib/utils/houseTemplates';
+  import type { Floor } from '$lib/models/types';
 
   const openingLifetime = new AbortController();
-  onDestroy(() => openingLifetime.abort());
+  onDestroy(() => { openingLifetime.abort(); clearInterval(demoTimer); });
 
   // Same link as USER_GUIDE_URL in $lib/stores/exportNotice, which would pull the editor's export code into this page.
   const USER_GUIDE_URL = 'https://github.com/laanlabs/openPlan3D/blob/main/docs/user-guide.md';
 
   let projects = $state<{ id: string; name: string; updatedAt: string }[]>([]);
   let thumbnails = $state<Record<string, string | null>>({});
-  let showWelcome = $state(false);
   let restoreOpen = $state(false);
   let restoreFile = $state.raw<File | null>(null);
   let packageOpen = $state(false);
@@ -38,6 +38,35 @@
   let showTemplateModal = $state(false);
 
   let libraryError = $state<string | null>(null);
+
+  // Home page: previews of the templates, the example in the hero and the three-step introduction.
+  const STEPS_KEY = 'o3d_home_steps_hidden';
+  let templateFloors = $state.raw<Floor[]>([]);
+  let fallbackFloors = $state.raw<Record<string, Floor>>({});
+  let demoMode = $state<'2d' | '3d'>('2d');
+  let demoTimer: ReturnType<typeof setInterval> | undefined;
+  let showSteps = $state(true);
+  let moreOpen = $state(false);
+  let moreMenu = $state<HTMLElement>();
+  const demoFloor = $derived(templateFloors[1] ?? templateFloors[0]);
+
+  function chooseDemo(mode: '2d' | '3d') { clearInterval(demoTimer); demoMode = mode; }
+  function hideHow() { showSteps = false; try { localStorage.setItem(STEPS_KEY, '1'); } catch { /* hidden for this visit only */ } }
+  function showHow() {
+    showSteps = true;
+    try { localStorage.removeItem(STEPS_KEY); } catch { /* ignore */ }
+    void tick().then(() => document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' }));
+  }
+
+  /** Projects that were never opened have no saved picture: draw their plan instead. */
+  async function drawMissingThumbnails() {
+    const missing = projects.filter(p => !thumbnails[p.id] && !fallbackFloors[p.id]);
+    const found: Record<string, Floor> = {};
+    for (const p of missing) {
+      try { const loaded = await localStore.load(p.id); if (loaded?.floors[0]) found[p.id] = loaded.floors[0]; } catch { /* the card keeps its placeholder */ }
+    }
+    if (Object.keys(found).length) fallbackFloors = { ...fallbackFloors, ...found };
+  }
 
   async function withLibraryError(action: () => Promise<void>) {
     try { await action(); libraryError = null; }
@@ -56,23 +85,23 @@
       projects.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
       thumbnails = await localStore.getThumbnails();
     } finally { loading = false; }
+    void drawMissingThumbnails();
   }
 
   /** `file` is a library backup the welcome's Import a Plan was given. */
-  function openRestore(file?: File) { showWelcome = false; restoreFile = file ?? null; restoreOpen = true; }
-  function openPackage() { showWelcome = false; packageOpen = true; }
+  function openRestore(file?: File) { restoreFile = file ?? null; restoreOpen = true; }
+  function openPackage() { packageOpen = true; }
   async function afterRestore() {
     await refreshProjects();
     libraryError = null;
   }
 
   onMount(() => {
+    try { showSteps = localStorage.getItem(STEPS_KEY) !== '1'; } catch { /* show them */ }
+    templateFloors = houseTemplates.map(template => template.create().floors[0]);
+    demoTimer = setInterval(() => { demoMode = demoMode === '2d' ? '3d' : '2d'; }, 5000);
     void withLibraryError(async () => {
       await refreshProjects();
-      const seen = localStorage.getItem('hasSeenWelcome');
-      if (!seen && projects.length === 0) {
-        showWelcome = true;
-      }
     });
   });
 
@@ -159,120 +188,189 @@
   }
 </script>
 
-{#if showWelcome}
-  <WelcomeScreen onRestoreLibrary={openRestore} onImportPackage={openPackage} onDismiss={() => { showWelcome = false; void withLibraryError(refreshProjects); }} />
-{/if}
-
 {#if restoreOpen}<LibraryRestoreDialog file={restoreFile} onclose={() => restoreOpen = false} onrestored={afterRestore} />{/if}
 {#if packageOpen}<ProjectPackageDialog onclose={() => packageOpen = false} onimported={afterRestore} />{/if}
 
+<svelte:window onclick={(event) => { if (moreOpen && !moreMenu?.contains(event.target as Node)) moreOpen = false; }}
+  onkeydown={(event) => { if (event.key === 'Escape') moreOpen = false; }} />
+
 <div class="min-h-screen bg-gray-50">
-  <!-- Header -->
-  <div class="bg-white border-b border-gray-200">
-    <div class="max-w-5xl mx-auto px-6 py-8 flex flex-wrap gap-4 items-center justify-between">
-      <div>
-        <h1 class="text-3xl font-semibold tracking-tight text-gray-900">{$t('library.title')}</h1>
-        <p class="text-sm text-gray-500 mt-1">{loading ? $t('library.loading') : $t(projects.length === 1 ? 'library.countOne' : 'library.countMany', { count: projects.length })}</p>
+  <!-- Top bar: the name, how it works, and the technical options tucked away -->
+  <header class="bg-white/90 backdrop-blur border-b border-gray-200 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 font-semibold text-gray-900 tracking-tight whitespace-nowrap">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        </span>
+        {$t('library.title')}
       </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <button
-          onclick={() => showTemplateModal = true}
-          class="px-4 py-2.5 bg-white text-gray-700 rounded-xl hover:bg-gray-50 font-medium text-sm transition-all flex items-center gap-2 border border-gray-200"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-          {$t('library.templates')}
-        </button>
-        <button
-          bind:this={newProjectButton}
-          onclick={newProject}
-          class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 font-semibold text-sm shadow-md shadow-indigo-600/20 transition-all flex items-center gap-2"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          {$t('library.new')}
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div class="max-w-5xl mx-auto px-6 py-8">
-    {#if duplicating}<p role="status" class="mb-4 text-sm text-gray-500">{$t('library.duplicating')}</p>
-    {:else}
-      {@const copy = projects.find(project => project.id === duplicatedId)}
-      {#if copy}<p role="status" bind:this={duplicateStatus} class="mb-4 text-sm text-gray-600">{$t('library.duplicated', { name: copy.name || $t('library.untitled') })}</p>{/if}
-    {/if}
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-500">
-      <p>{$t('library.local')}</p>
-      <div class="flex flex-wrap gap-4">
-        {#if !libraryError}<button class="font-semibold text-blue-600 underline" onclick={backupLibrary}>{$t('library.backup')}</button>{/if}
-        <button class="font-semibold text-blue-600 underline" onclick={() => openRestore()}>{$t('library.restore')}</button>
-        <button class="font-semibold text-blue-600 underline" onclick={openPackage}>{$t('library.package')}</button>
-        <a class="font-semibold text-blue-600 underline" href={USER_GUIDE_URL} target="_blank" rel="noopener">{$t('help.userGuide')}</a>
-      </div>
-    </div>
-    <LibraryStorageNote active={projects.length > 0 && !libraryError} />
-    {#if libraryError}
-      <div role="alert" bind:this={libraryAlert} class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-        <p>{projectServiceMessage(libraryError, $locale)}</p>
-        <div class="mt-3 flex gap-4">
-          <button class="font-semibold underline" onclick={() => withLibraryError(refreshProjects)}>{$t('library.retry')}</button>
-          <button class="font-semibold underline" onclick={backupLibrary}>{$t('library.backup')}</button>
-        </div>
-      </div>
-    {/if}
-    {#if loading && projects.length === 0}
-      <p role="status" class="py-12 text-center text-gray-500">{$t('library.loadingSaved')}</p>
-    {:else if projects.length === 0 && !libraryError}
-      <div class="text-center py-24">
-        <div class="w-16 h-16 bg-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-gray-400"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-        </div>
-        <p class="text-lg text-gray-400 font-medium">{$t('library.empty')}</p>
-        <p class="text-sm text-gray-300 mt-1">{$t('library.emptyHelp')}</p>
-        <div class="mt-6 flex items-center gap-3 justify-center">
-          <button onclick={newProject} class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 font-semibold text-sm">
-            {$t('library.create')}
+      <nav class="flex items-center gap-1 text-sm">
+        <button class="px-2 sm:px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium whitespace-nowrap" onclick={showHow}>{$t('home.nav.how')}</button>
+        <div class="relative" bind:this={moreMenu}>
+          <button class="px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium flex items-center gap-1 whitespace-nowrap" aria-haspopup="menu" aria-expanded={moreOpen}
+            onclick={() => moreOpen = !moreOpen}>
+            {$t('home.nav.more')}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
-          <button onclick={() => showTemplateModal = true} class="px-5 py-2.5 bg-white text-gray-700 rounded-lg hover:bg-gray-100 font-semibold text-sm border border-gray-200">
-            {$t('library.fromTemplate')}
-          </button>
-        </div>
-      </div>
-    {:else}
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {#each projects as project (project.id)}
-          <div class="group bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-gray-300 transition-all duration-200 relative {project.id === duplicatedId ? 'ring-2 ring-blue-400' : ''}">
-            <!-- Thumbnail -->
-            <a href={resolve(`/editor?id=${encodeURIComponent(project.id)}`)} aria-label={$t('library.openName', { name: project.name || $t('library.untitled') })} class="block">
-              <div class="aspect-[4/3] bg-gray-50 relative overflow-hidden border-b border-gray-100">
-                {#if Object.hasOwn(thumbnails, project.id) && thumbnails[project.id]}
-                  <img src={thumbnails[project.id]} alt="" class="w-full h-full object-contain" />
-                {:else}
-                  <div class="w-full h-full flex items-center justify-center">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="text-gray-300"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-                  </div>
-                {/if}
-              </div>
-            </a>
-
-            <!-- Info -->
-            <div class="p-4">
-              <a href={resolve(`/editor?id=${encodeURIComponent(project.id)}`)} class="block">
-                <h3 class="font-semibold text-gray-800 text-sm truncate">{project.name || $t('library.untitled')}</h3>
-              </a>
-              <p class="text-xs text-gray-400 mt-1">{formatDate(project.updatedAt, $locale)}</p>
+          {#if moreOpen}
+            <div role="menu" class="absolute right-0 mt-1 w-64 rounded-xl border border-gray-200 bg-white p-1 shadow-xl text-sm">
+              {#if !libraryError}<button role="menuitem" class="w-full text-left rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-100" onclick={() => { moreOpen = false; void backupLibrary(); }}>{$t('library.backup')}</button>{/if}
+              <button role="menuitem" class="w-full text-left rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-100" onclick={() => { moreOpen = false; openRestore(); }}>{$t('library.restore')}</button>
+              <button role="menuitem" class="w-full text-left rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-100" onclick={() => { moreOpen = false; openPackage(); }}>{$t('library.package')}</button>
+              <a role="menuitem" class="block rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-100" href={USER_GUIDE_URL} target="_blank" rel="noopener">{$t('help.userGuide')}</a>
             </div>
+          {/if}
+        </div>
+      </nav>
+    </div>
+  </header>
 
-            <ProjectActionsMenu name={project.name} disabled={duplicating}
-              onaction={(action) => {
-                if (action === 'open') goto(resolve(`/editor?id=${encodeURIComponent(project.id)}`));
-                else if (action === 'duplicate') void duplicateProject(project.id);
-                else openAction(action, project);
-              }} />
+  <main>
+    <!-- Hero: what it is, what to do first, and a live example -->
+    <section class="bg-white border-b border-gray-200">
+      <div class="max-w-5xl mx-auto px-5 py-10 md:py-16 grid gap-10 md:grid-cols-2 items-center">
+        <div>
+          <h1 class="text-4xl md:text-5xl font-semibold tracking-tight text-gray-900 leading-tight">{$t('home.hero.title')}</h1>
+          <p class="mt-4 text-lg text-gray-500 leading-relaxed">{$t('home.hero.subtitle')}</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <button onclick={() => document.getElementById('templates')?.scrollIntoView({ behavior: 'smooth' })}
+              class="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 font-semibold shadow-md shadow-indigo-600/20 transition-all">
+              {$t('home.hero.cta')}
+            </button>
+            <button bind:this={newProjectButton} onclick={newProject}
+              class="px-6 py-3 bg-white text-gray-700 rounded-xl hover:bg-gray-50 font-semibold border border-gray-200 transition-all">
+              {$t('home.hero.scratch')}
+            </button>
           </div>
-        {/each}
+        </div>
+
+        <div class="rounded-3xl border border-gray-200 bg-gradient-to-b from-gray-50 to-white p-4 shadow-xl shadow-gray-200/60">
+          <div class="aspect-[4/3] rounded-2xl bg-white overflow-hidden relative">
+            {#if demoFloor}
+              {#key demoMode}
+                <div class="absolute inset-0 p-3 demo-fade"><PlanPreview floor={demoFloor} mode={demoMode} label={$t('home.demo.aria')} /></div>
+              {/key}
+            {/if}
+          </div>
+          <div class="mt-3 flex items-center justify-between gap-3">
+            <p class="text-xs text-gray-400 leading-snug">{$t('home.demo.caption')}</p>
+            <div class="flex shrink-0 rounded-full bg-gray-100 p-0.5 text-xs font-semibold" role="group" aria-label={$t('home.demo.aria')}>
+              <button class="px-3 py-1.5 rounded-full transition-colors {demoMode === '2d' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'}" aria-pressed={demoMode === '2d'} onclick={() => chooseDemo('2d')}>{$t('home.demo.2d')}</button>
+              <button class="px-3 py-1.5 rounded-full transition-colors {demoMode === '3d' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'}" aria-pressed={demoMode === '3d'} onclick={() => chooseDemo('3d')}>{$t('home.demo.3d')}</button>
+            </div>
+          </div>
+        </div>
       </div>
-    {/if}
-  </div>
+    </section>
+
+    <div class="max-w-5xl mx-auto px-5">
+      <!-- Onboarding: three steps, hidden once the visitor has read them -->
+      {#if showSteps}
+        <section id="how" class="py-12">
+          <div class="flex items-center justify-between gap-3 mb-6">
+            <h2 class="text-2xl font-semibold tracking-tight text-gray-900">{$t('home.steps.title')}</h2>
+            <button class="text-sm font-medium text-gray-500 hover:text-gray-800" onclick={hideHow}>{$t('home.steps.hide')}</button>
+          </div>
+          <ol class="grid gap-4 md:grid-cols-3">
+            {#each [1, 2, 3] as n}
+              <li class="rounded-2xl bg-white border border-gray-200 p-5 shadow-sm">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 font-semibold text-sm">{n}</span>
+                <h3 class="mt-3 font-semibold text-gray-900">{$t(`home.step${n}.title` as TranslationKey)}</h3>
+                <p class="mt-1 text-sm text-gray-500 leading-relaxed">{$t(`home.step${n}.text` as TranslationKey)}</p>
+              </li>
+            {/each}
+          </ol>
+        </section>
+      {/if}
+
+      <!-- Templates: the way in for most people -->
+      <section id="templates" class="py-12 scroll-mt-16">
+        <h2 class="text-2xl font-semibold tracking-tight text-gray-900">{$t('home.templates.title')}</h2>
+        <p class="mt-1 text-gray-500">{$t('home.templates.subtitle')}</p>
+        {#if libraryError}
+          <div role="alert" bind:this={libraryAlert} class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+            <p>{projectServiceMessage(libraryError, $locale)}</p>
+            <div class="mt-3 flex gap-4">
+              <button class="font-semibold underline" onclick={() => withLibraryError(refreshProjects)}>{$t('library.retry')}</button>
+              <button class="font-semibold underline" onclick={backupLibrary}>{$t('library.backup')}</button>
+            </div>
+          </div>
+        {/if}
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {#each houseTemplates as template, i}
+            <button onclick={() => createFromTemplate(i)}
+              class="group text-left bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-indigo-200 transition-all duration-200">
+              <div class="aspect-[4/3] bg-gray-50 border-b border-gray-100 p-3">
+                {#if templateFloors[i]}<PlanPreview floor={templateFloors[i]} label={templateLabels[template.name] ? $t(templateLabels[template.name].name) : template.name} />{/if}
+              </div>
+              <div class="p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-semibold text-gray-900">{templateLabels[template.name] ? $t(templateLabels[template.name].name) : template.name}</h3>
+                  <span class="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-600">{template.area}</span>
+                </div>
+                <p class="mt-1 text-sm text-gray-500">{templateLabels[template.name] ? $t(templateLabels[template.name].description) : template.description}</p>
+              </div>
+            </button>
+          {/each}
+        </div>
+      </section>
+
+      <!-- The visitor's own projects -->
+      {#if projects.length > 0 || (loading && !libraryError)}
+        <section class="py-12 border-t border-gray-200">
+          <div class="flex items-baseline justify-between gap-3 mb-5">
+            <h2 class="text-2xl font-semibold tracking-tight text-gray-900">{$t('home.projects.title')}</h2>
+            <p class="text-sm text-gray-400">{loading ? $t('library.loading') : $t(projects.length === 1 ? 'library.countOne' : 'library.countMany', { count: projects.length })}</p>
+          </div>
+          {#if duplicating}<p role="status" class="mb-4 text-sm text-gray-500">{$t('library.duplicating')}</p>
+          {:else}
+            {@const copy = projects.find(project => project.id === duplicatedId)}
+            {#if copy}<p role="status" bind:this={duplicateStatus} class="mb-4 text-sm text-gray-600">{$t('library.duplicated', { name: copy.name || $t('library.untitled') })}</p>{/if}
+          {/if}
+          <LibraryStorageNote active={projects.length > 0 && !libraryError} />
+          {#if loading && projects.length === 0}
+            <p role="status" class="py-12 text-center text-gray-500">{$t('library.loadingSaved')}</p>
+          {:else}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {#each projects as project (project.id)}
+                <div class="group bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-gray-300 transition-all duration-200 relative {project.id === duplicatedId ? 'ring-2 ring-indigo-400' : ''}">
+                  <a href={resolve(`/editor?id=${encodeURIComponent(project.id)}`)} aria-label={$t('library.openName', { name: project.name || $t('library.untitled') })} class="block">
+                    <div class="aspect-[4/3] bg-gray-50 relative overflow-hidden border-b border-gray-100">
+                      {#if Object.hasOwn(thumbnails, project.id) && thumbnails[project.id]}
+                        <img src={thumbnails[project.id]} alt="" class="w-full h-full object-contain" />
+                      {:else if fallbackFloors[project.id]}
+                        <div class="absolute inset-0 p-3"><PlanPreview floor={fallbackFloors[project.id]} /></div>
+                      {:else}
+                        <div class="w-full h-full flex items-center justify-center">
+                          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="text-gray-300"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                        </div>
+                      {/if}
+                    </div>
+                  </a>
+                  <div class="p-4">
+                    <a href={resolve(`/editor?id=${encodeURIComponent(project.id)}`)} class="block">
+                      <h3 class="font-semibold text-gray-800 text-sm truncate">{project.name || $t('library.untitled')}</h3>
+                    </a>
+                    <p class="text-xs text-gray-400 mt-1">{formatDate(project.updatedAt, $locale)}</p>
+                  </div>
+                  <ProjectActionsMenu name={project.name} disabled={duplicating}
+                    onaction={(action) => {
+                      if (action === 'open') goto(resolve(`/editor?id=${encodeURIComponent(project.id)}`));
+                      else if (action === 'duplicate') void duplicateProject(project.id);
+                      else openAction(action, project);
+                    }} />
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </section>
+      {/if}
+
+      <footer class="py-8 border-t border-gray-200 text-sm text-gray-400">
+        <p>{$t('library.local')}</p>
+      </footer>
+    </div>
+  </main>
 
   {#if actionDialog}
     <dialog use:modalDialog aria-labelledby="library-action-title" aria-describedby="library-action-description"

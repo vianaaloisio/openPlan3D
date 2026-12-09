@@ -196,3 +196,7 @@ dialog.modal-overlay::backdrop { background: transparent; }
 html.dark [data-testid="top-bar"] .bg-slate-200\/60 { background-color: #0f172a; }
 html.dark [data-testid="top-bar"] .bg-white.shadow-sm { background-color: #374151 !important; color: #f9fafb !important; }
 html, body { -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
+
+@keyframes demo-fade { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+.demo-fade { animation: demo-fade 0.45s ease; }
+@media (prefers-reduced-motion: reduce) { .demo-fade { animation: none; } }
