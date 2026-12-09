@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-// The five house templates open as homes with the rooms their descriptions promise (issue #172).
+// The house templates open as homes with the rooms their descriptions promise (issue #172).
 // The layout rules themselves (clear openings, reachable rooms, no doubled walls) are checked on
 // the template data in tests/house-template-layout.test.ts; this spec checks what the editor shows.
 
@@ -12,6 +12,9 @@ const templates = [
   { name: '2-Bedroom House', slug: '2-bedroom-house', areas: ['7.5', '8.1', '20.0', '21.9', '22.5'], walls: 9, doors: 5, windows: 6 },
   { name: 'Open Concept Home', slug: 'open-concept-home', areas: ['4.0', '6.0', '12.0', '12.0', '68.0'], walls: 11, doors: 5, windows: 7 },
   { name: 'L-Shaped House', slug: 'l-shaped-house', areas: ['5.0', '5.0', '14.0', '14.0', '17.5', '21.0', '37.5'], walls: 15, doors: 8, windows: 9 },
+  { name: 'Brazilian Starter Home', slug: 'brazilian-starter-home', areas: ['4.8', '9.0', '10.2', '24.0'], walls: 7, doors: 4, windows: 6 },
+  { name: 'Brazilian Family Home', slug: 'brazilian-family-home', areas: ['3.5', '5.6', '5.6', '10.9', '12.9', '13.2', '14.4', '32.8'], walls: 12, doors: 9, windows: 9 },
+  { name: 'Brazilian Country House', slug: 'brazilian-country-house', areas: ['6.3', '8.8', '12.9', '15.8', '26.3'], walls: 8, doors: 6, windows: 8 },
 ];
 
 test.beforeEach(async ({ page }) => {

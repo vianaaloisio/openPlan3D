@@ -324,6 +324,7 @@ describe.each(houseTemplates.map(template => [template.name, template] as const)
 /** The rooms each template promises in its description, as detected-room counts. */
 it.each([
   ['Studio Apartment', 3], ['1-Bedroom Apartment', 3], ['2-Bedroom House', 5], ['Open Concept Home', 5], ['L-Shaped House', 7],
+  ['Brazilian Starter Home', 4], ['Brazilian Family Home', 8], ['Brazilian Country House', 5],
 ])('%s has %i detected rooms', (name, count) => {
   const template = houseTemplates.find(t => t.name === name)!;
   expect(faces(load(template.create).floor)).toHaveLength(count);
