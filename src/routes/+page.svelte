@@ -247,9 +247,7 @@
         <div class="rounded-3xl border border-gray-200 bg-gradient-to-b from-gray-50 to-white p-4 shadow-xl shadow-gray-200/60">
           <div class="aspect-[4/3] rounded-2xl bg-white overflow-hidden relative">
             {#if demoFloor}
-              {#key demoMode}
-                <div class="absolute inset-0 p-3 demo-fade"><PlanPreview floor={demoFloor} mode={demoMode} label={$t('home.demo.aria')} /></div>
-              {/key}
+              <div class="absolute inset-0 p-3"><PlanPreview floor={demoFloor} mode={demoMode} label={$t('home.demo.aria')} /></div>
             {/if}
           </div>
           <div class="mt-3 flex items-center justify-between gap-3">
