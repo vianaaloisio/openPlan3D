@@ -1,6 +1,9 @@
 /** Building blocks for the shipped house templates (houseTemplates.ts, houseTemplatesBrazil.ts). All coordinates in cm. */
 import type { Project, Floor, Wall, Door, Window, FurnitureItem } from '$lib/models/types';
-import { templateProjectName } from './defaultNames';
+import type { RoomTypeKey } from '$lib/i18n/roomTypeNames';
+import { roomTypeName, templateProjectName } from './defaultNames';
+import { pointInPolygon } from './hitTesting';
+import { resolveRoomGeometry } from './roomDetection';
 import { defaultFloorName } from './floors';
 
 function uid(): string {
@@ -92,4 +95,19 @@ export function win(w: Wall, at: number, type: Window['type'] = 'standard', widt
 
 export function furniture(catalogId: string, x: number, y: number, rotation = 0): FurnitureItem {
   return { id: uid(), catalogId, position: { x, y }, rotation, scale: { x: 1, y: 1, z: 1 } };
+}
+
+/**
+ * Names the rooms the editor detects on the floor, each by a point inside it, in the interface
+ * language: "Quarto", "Banheiro"... A name of a room type also gives the room that type's tint
+ * and floor pattern. Throws when a point is in no room, so a template cannot ship a stray label.
+ */
+export function nameRooms(floor: Floor, labels: [x: number, y: number, type: RoomTypeKey][]): Floor {
+  const faces = resolveRoomGeometry(floor);
+  floor.rooms = labels.map(([x, y, type]) => {
+    const face = faces.filter(f => pointInPolygon({ x, y }, f.polygon)).sort((a, b) => a.room.area - b.room.area)[0];
+    if (!face) throw new Error(`No room at (${x}, ${y})`);
+    return { ...face.room, name: roomTypeName(type) };
+  });
+  return floor;
 }

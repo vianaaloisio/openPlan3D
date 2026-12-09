@@ -1,5 +1,5 @@
 import type { Project } from '$lib/models/types';
-import { door, furniture, makeFloor, makeProject, rectWalls, wall, win, type HouseTemplate } from './templateBuilders';
+import { door, furniture, makeFloor, makeProject, nameRooms, rectWalls, wall, win, type HouseTemplate } from './templateBuilders';
 
 /**
  * Homes as they are commonly built in Brazil: masonry walls 15 cm thick, 2.80 m ceilings, sliding
@@ -52,7 +52,10 @@ function createStarterHome(): Project {
     furniture('sink_k', 765, 485, 90),
   ];
 
-  return makeProject('Brazilian Starter Home', makeFloor(walls, doors, windows, fur));
+  const floor = nameRooms(makeFloor(walls, doors, windows, fur), [
+    [150, 150, 'bedroom'], [380, 150, 'bathroom'], [630, 150, 'bedroom'], [400, 450, 'livingRoom'],
+  ]);
+  return makeProject('Brazilian Starter Home', floor);
 }
 
 // ─── 3 bedrooms with en-suite, open kitchen, laundry area (99 m², 1100 × 900) ───
@@ -120,7 +123,11 @@ function createFamilyHome(): Project {
     furniture('sink_k', 960, 735),
   ];
 
-  return makeProject('Brazilian Family Home', makeFloor(walls, doors, windows, fur));
+  const floor = nameRooms(makeFloor(walls, doors, windows, fur), [
+    [100, 300, 'bedroom'], [300, 100, 'bathroom'], [550, 200, 'bedroom'], [900, 200, 'bedroom'],
+    [550, 440, 'hallway'], [400, 700, 'livingRoom'], [960, 600, 'bathroom'], [960, 800, 'laundryRoom'],
+  ]);
+  return makeProject('Brazilian Family Home', floor);
 }
 
 // ─── Country house: 2 bedrooms, open kitchen with a glass door to the front (70 m², 1000 × 700) ───
@@ -173,7 +180,10 @@ function createCountryHouse(): Project {
     furniture('sink_k', 880, 381),
   ];
 
-  return makeProject('Brazilian Country House', makeFloor(walls, doors, windows, fur));
+  const floor = nameRooms(makeFloor(walls, doors, windows, fur), [
+    [185, 175, 'bedroom'], [460, 175, 'bathroom'], [775, 175, 'bedroom'], [375, 525, 'livingRoom'], [875, 525, 'laundryRoom'],
+  ]);
+  return makeProject('Brazilian Country House', floor);
 }
 
 export const brazilianTemplates: HouseTemplate[] = [

@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
     // Past the first-visit welcome: templates are chosen from the library's Templates button.
     localStorage.setItem('hasSeenWelcome', 'true');
     localStorage.setItem('o3d_tips_seen', JSON.stringify(['first-wall', 'first-furniture', 'first-3d', 'first-export', 'first-door']));
-    // Room labels as the plan canvas draws them: "Room 1 (12.0 m²)".
+    // Room labels as the plan canvas draws them: "Room 1 (12.0 m²)", "Bedroom (9.0 m²)".
     const fill = CanvasRenderingContext2D.prototype.fillText, clear = CanvasRenderingContext2D.prototype.clearRect;
     const plan = (canvas: HTMLCanvasElement) => canvas.getAttribute('aria-label') === 'Floor plan editor canvas';
     (window as any).__roomAreas = [];
@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
       return clear.apply(this, args);
     };
     CanvasRenderingContext2D.prototype.fillText = function(text, x, y, maxWidth) {
-      const area = plan(this.canvas) ? /^Room \d+ \(([\d.]+) m²\)$/.exec(text) : null;
+      const area = plan(this.canvas) ? /^[^()]+ \(([\d.]+) m²\)$/.exec(text) : null;
       if (area) (window as any).__roomAreas.push(area[1]);
       return maxWidth === undefined ? fill.call(this, text, x, y) : fill.call(this, text, x, y, maxWidth);
     };
