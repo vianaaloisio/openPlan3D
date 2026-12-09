@@ -7,6 +7,12 @@ import { catalogAssets } from './tooling/catalog-assets.mjs';
 import { browserBaseline } from './tooling/browser-baseline.mjs';
 
 export default defineConfig({
+	server: {
+		host: '0.0.0.0',
+		port: 5000,
+		strictPort: true,
+		allowedHosts: true,
+	},
 	build: { target: browserBaseline },
 	plugins: [
     {
